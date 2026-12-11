@@ -1,17 +1,20 @@
 return {
     "nvim-tree/nvim-tree.lua",
     version = "*",
-    lazy = false,
+    -- lazy-loaded: the tree is only set up on first use instead of at startup
+    lazy = true,
+    cmd = {
+        "NvimTreeToggle",
+        "NvimTreeFocus",
+        "NvimTreeFindFile",
+    },
+    keys = {
+        { "<leader>j", "<cmd>NvimTreeToggle<cr>", desc = "Toggle file tree" },
+        { "<leader>e", "<cmd>NvimTreeFocus<cr>", desc = "Focus file tree" },
+    },
     dependencies = {
         "nvim-tree/nvim-web-devicons",
     },
-    config = function()
-        require("nvim-tree").setup({})
-
-        -- toggle file tree
-        vim.keymap.set("n", "<leader>j", "<cmd> NvimTreeToggle <CR>", {})
-
-        -- focus
-        vim.keymap.set("n", "<leader>e", "<cmd> NvimTreeFocus <CR>", { noremap = true, silent = true })
-    end,
+    -- empty opts triggers `require("nvim-tree").setup({})`
+    opts = {},
 }

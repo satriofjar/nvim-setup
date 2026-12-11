@@ -10,6 +10,13 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
     })
 end
 
+vim.filetype.add({
+    pattern = {
+        [".*%.html"] = "htmldjango",
+    }
+})
+
 vim.opt.rtp:prepend(lazypath)
 require("misc")
+require("autocmds")
 require("lazy").setup("plugins")

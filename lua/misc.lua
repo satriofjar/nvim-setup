@@ -5,6 +5,20 @@ vim.g.mapleader = " "
 -- set clipboard options
 vim.opt.clipboard = "unnamedplus"
 
+-- keep undo history across sessions
+vim.opt.undofile = true
+
+-- ask instead of failing when a buffer has unsaved changes
+vim.opt.confirm = true
+
+-- open splits to the right / below, like most code editors
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+
+-- search: case-insensitive unless the pattern contains uppercase
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+
 -- set ukuran tab menjadi 4 spasi
 vim.o.tabstop = 4
 vim.o.expandtab = true
@@ -13,9 +27,6 @@ vim.o.shiftwidth = 4
 
 -- Map jj to normal mode
 vim.keymap.set('i', 'jj', '<Esc>', { noremap = true })
-
-
--- set powershell sebagai shell default
 
 
 -- set relative line number
@@ -33,6 +44,12 @@ vim.opt.incsearch = true
 -- terminal color
 vim.opt.termguicolors = true
 
+-- tree-sitter CLI (used by nvim-treesitter to build parsers) requires a working
+-- C compiler; its Windows default (cl.exe) is not available here, so pin gcc.
+if vim.fn.executable("gcc") == 1 then
+  vim.env.CC = "gcc"
+end
+
 -- tampilin minimal 10 line terbawah pas scroll, kaya padding
 vim.opt.scrolloff = 10
 
@@ -41,9 +58,9 @@ vim.opt.isfname:append "@-@"
 vim.opt.updatetime = 50
 
 -- keymap pindah pindah window
--- pindah ke kanan
-vim.keymap.set("n", "<C-h>", "<C-w>h", {})
 -- pindah ke kiri
+vim.keymap.set("n", "<C-h>", "<C-w>h", {})
+-- pindah ke kanan
 vim.keymap.set("n", "<C-l>", "<C-w>l", {})
 -- pindah ke bawah
 vim.keymap.set("n", "<C-j>", "<C-w>j", {})
@@ -75,3 +92,9 @@ vim.keymap.set("n", "<C-u>", "<C-u>zz")
 vim.keymap.set("n", "n", "nzzzv")
 vim.keymap.set("n", "N", "Nzzzv")
 vim.keymap.set("n", "J", "mzJ`z")
+
+-- clear search highlight
+vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { silent = true })
+
+-- NOTE: rename is <F2> (see lsp.lua). <leader>rn stays bound to the
+-- relative-number toggle above, so <F2> renames and <leader>rn toggles numbers.
