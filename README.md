@@ -1,40 +1,40 @@
 # nvim-setup
 
-Konfigurasi Neovim pribadi, dioptimalkan untuk **Go** (WMS backend) plus TypeScript/HTML/Python.
+Personal Neovim configuration, optimized for **Go** development, plus TypeScript/HTML/Python.
 
-Dibangun di atas [lazy.nvim](https://github.com/folke/lazy.nvim), LSP bawaan Neovim 0.11+ (`vim.lsp.config` / `vim.lsp.enable`), none-ls, dan Treesitter branch `main`.
+Built on [lazy.nvim](https://github.com/folke/lazy.nvim), the built-in Neovim 0.11+ LSP API (`vim.lsp.config` / `vim.lsp.enable`), none-ls, and the `main` branch of nvim-treesitter.
 
-> 📌 Daftar semua shortcut ada di **[CHEATSHEET.md](CHEATSHEET.md)** — buka kalau lupa tombolnya.
+> 📌 The full keymap reference lives in **[CHEATSHEET.md](CHEATSHEET.md)** — open it whenever you forget a shortcut.
 
-## Persyaratan
+## Requirements
 
-| Tool | Untuk apa | Catatan |
+| Tool | Used for | Notes |
 |---|---|---|
-| Neovim ≥ 0.11 | Config memakai API `vim.lsp.config`/`vim.lsp.enable` | |
-| git | Bootstrap lazy.nvim | |
-| Go ≥ 1.22 | gopls, gofumpt, goimports, dlv, dll | |
+| Neovim ≥ 0.11 | The config relies on `vim.lsp.config` / `vim.lsp.enable` | |
+| git | lazy.nvim bootstrap | |
+| Go ≥ 1.22 | gopls, gofumpt, goimports, dlv, etc. | |
 | Node.js + npm | prettier, tree-sitter CLI | |
-| gcc (mingw-w64) | Kompilasi parser Treesitter | `CC=gcc` di-pin di `misc.lua` karena default Windows mencari `cl.exe` (MSVC) |
+| gcc (mingw-w64) | Compiling treesitter parsers | `CC=gcc` is pinned in `misc.lua`; the Windows default looks for `cl.exe` (MSVC), which is not installed |
 
-## Instalasi
+## Installation
 
 ```powershell
-# Windows — clone langsung ke lokasi config
+# Windows — clone straight into the config location
 git clone git@github.com:satriofjar/nvim-setup.git "$env:LOCALAPPDATA\nvim"
 
 # Linux / macOS
 git clone git@github.com:satriofjar/nvim-setup.git ~/.config/nvim
 ```
 
-Saat pertama kali dibuka, semuanya ter-setup otomatis:
+On first launch, everything sets itself up automatically:
 
-1. **lazy.nvim** bootstrap sendiri + install semua plugin.
-2. **Parser Treesitter** di-install otomatis oleh config (`go`, `gomod`, `gosum`, `gowork`, `lua`, dst) — butuh `tree-sitter` CLI dan gcc.
-3. **mason-tool-installer** memasang gopls, golangci-lint, stylua, prettier, black, djlint.
+1. **lazy.nvim** bootstraps itself and installs all plugins.
+2. **Treesitter parsers** are installed by the config itself (`go`, `gomod`, `gosum`, `gowork`, `lua`, etc.) — requires the `tree-sitter` CLI and gcc.
+3. **mason-tool-installer** installs gopls, golangci-lint, stylua, prettier, black, djlint.
 
-### Tool eksternal yang tidak otomatis
+### External tools that are not automatic
 
-Binari Go yang dipakai none-ls/dap di-install sebagai `.exe` asli ke `~/go/bin` (bukan lewat Mason — shim `.cmd`-nya tidak reliable saat di-spawn oleh Neovim di Windows):
+The Go binaries used by none-ls/dap are installed as real `.exe` files into `~/go/bin` (not via Mason — its `.cmd` shims are unreliable when spawned by Neovim on Windows):
 
 ```powershell
 go install github.com/go-delve/delve/cmd/dlv@latest
@@ -46,55 +46,55 @@ go install github.com/fatih/gomodifytags@latest
 go install github.com/joshcarp/gi@latest   # :GoImpl
 ```
 
-Atau dari dalam nvim: `:GoInstallDeps` (gopher.nvim).
+Or from inside nvim: `:GoInstallDeps` (gopher.nvim).
 
-**tree-sitter CLI** (wajib, untuk kompilasi parser):
+**tree-sitter CLI** (required, for compiling parsers):
 
 ```powershell
 npm install -g tree-sitter-cli
-# Windows: salin exe asli ke bin global npm (shim .cmd/.ps1 tidak bisa di-spawn nvim)
+# Windows: copy the real exe into the global npm bin (the .cmd/.ps1 shims cannot be spawned by nvim)
 Copy-Item "$env:APPDATA\npm\node_modules\tree-sitter-cli\tree-sitter.exe" "$env:APPDATA\npm\tree-sitter.exe"
 ```
 
-## Struktur
+## Structure
 
 ```
 init.lua                  entry point: bootstrap lazy.nvim + require misc/autocmds/plugins
 lua/
-  misc.lua                opsi umum + keymap dasar (leader = Space)
-  autocmds.lua            format-on-save untuk file .go
-  util.lua                helper format single-authority (mengecualikan gopls)
+  misc.lua                common options + base keymaps (leader = Space)
+  autocmds.lua            format-on-save for .go files
+  util.lua                single-authority format helper (excludes gopls)
   plugins/
     lsp.lua               LSP: gopls (staticcheck, gofumpt), ts_ls, pyright, clangd, lua_ls, css/html/emmet
     completion.lua        nvim-cmp + LuaSnip + autopairs
-    treesitter.lua        parser install + vim.treesitter.start (API branch main)
-    nonels.lua            formatter: goimports→gofumpt, stylua, prettier, black, djlint
+    treesitter.lua        parser install + vim.treesitter.start (main-branch API)
+    nonels.lua            formatters: goimports→gofumpt, stylua, prettier, black, djlint
     go.lua                gopher.nvim (:GoTestAdd, :GoTagAdd, :GoImpl, :GoIfErr, ...)
     dap.lua               nvim-dap + dap-ui + dap-go + virtual text
-    mason-tools.lua       auto-install CLI tools lewat Mason
+    mason-tools.lua       auto-install CLI tools via Mason
     telescope.lua          fuzzy finder
-    nvimtree.lua          file tree (lazy-load)
-    nvterm.lua            terminal float/horizontal/vertical
-    bufferline.lua        tab-style buffer
+    nvimtree.lua          file tree (lazy-loaded)
+    nvterm.lua            float/horizontal/vertical terminals
+    bufferline.lua        tab-style buffers
     lualine.lua           statusline
-    comment.lua           toggle komentar
+    comment.lua           comment toggling
     tokyonight.lua        colorscheme
 ```
 
-## Alur kerja Go
+## Go workflow
 
-| Kebutuhan | Solusi |
+| Need | Solution |
 |---|---|
-| Diagnostik | gopls + `staticcheck` + analisis `shadow`/`nilness` |
-| Format | none-ls: `goimports` → `gofumpt`, otomatis saat simpan; gopls dikecualikan agar tidak dobel-format |
-| Test | `:GoTestAdd` / `:GoTestsAll` / `<leader>dT` (debug test di kursor) |
-| Debug | `<F5>` dengan nvim-dap + dlv, UI penuh (`<leader>du`) |
-| Lint project | `golangci-lint` (CLI) — sesuai CI |
+| Diagnostics | gopls with `staticcheck` plus `shadow`/`nilness` analyses |
+| Formatting | none-ls: `goimports` → `gofumpt`, automatically on save; gopls is excluded to avoid double formatting |
+| Tests | `:GoTestAdd` / `:GoTestsAll` / `<leader>dT` (debug the test under the cursor) |
+| Debugging | `<F5>` with nvim-dap + dlv, full UI (`<leader>du`) |
+| Project lint | `golangci-lint` (CLI) — matches CI |
 
-## Pemeliharaan
+## Maintenance
 
-- Update plugin: `:Lazy update` (lazy-lock.json di-commit agar versi reproducible).
-- Update parser: `:TSUpdate`.
-- Update tool Mason: `:MasonToolsUpdate`.
-- Cek kesehatan setup: `:checkhealth`.
-- Jika `:TSUpdate` / `:TSInstall` error "lock appears stale": hapus isi `~\AppData\Local\tree-sitter\lock\`.
+- Update plugins: `:Lazy update` (lazy-lock.json is committed to keep versions reproducible).
+- Update parsers: `:TSUpdate`.
+- Update Mason tools: `:MasonToolsUpdate`.
+- Full health check: `:checkhealth`.
+- If `:TSUpdate` / `:TSInstall` fails with "lock appears stale": delete the contents of `~\AppData\Local\tree-sitter\lock\`.
